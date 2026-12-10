@@ -1,0 +1,22 @@
+{
+  "name": "@tradex/engine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc -b",
+    "start": "node dist/index.js",
+    "dev": "tsx watch src/index.ts",
+    "test": "jest --runInBand"
+  },
+  "dependencies": {
+    "@tradex/db": "*",
+    "@tradex/shared": "*",
+    "bullmq": "^5.41.9",
+    "ioredis": "^5.4.2",
+    "redis": "^4.7.0",
+    "uuid": "^11.0.5"
+  },
+  "devDependencies": { "tsx": "^4.19.3" }
+}

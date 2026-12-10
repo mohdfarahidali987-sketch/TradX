@@ -1,0 +1,23 @@
+{
+  "name": "tradex",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": ["shared", "db", "engine", "api", "ws", "mm", "frontend"],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "test:engine": "npm run test --workspace @tradex/engine",
+    "dev:api": "npm run dev --workspace @tradex/api",
+    "dev:engine": "npm run dev --workspace @tradex/engine",
+    "dev:ws": "npm run dev --workspace @tradex/ws",
+    "dev:frontend": "npm run dev --workspace @tradex/frontend"
+  },
+  "devDependencies": {
+    "@jest/globals": "^29.7.0",
+    "@types/jest": "^29.5.14",
+    "@types/node": "^22.13.10",
+    "jest": "^29.7.0",
+    "ts-jest": "^29.2.6",
+    "typescript": "^5.8.2"
+  },
+  "dependencies": { "dotenv": "^16.4.7" }
+}
