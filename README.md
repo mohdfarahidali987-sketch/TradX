@@ -1,6 +1,6 @@
 # TradeX
 
-A learning project that simulates a BTC/USD spot exchange with a price-time-priority order book.
+A  project that simulates a BTC/USD spot exchange with a price-time-priority order book.
 
 ## Features
 
