@@ -54,11 +54,12 @@ function fillOrder(orderId: string, price: number, quantity: number, side: "buy"
     let executedQty = 0;
 
     if (type === 'ioc' && maxFillQuantity < quantity) {
-        return { status: 'rejected', executedQty: maxFillQuantity, fills: [] };
+        return { status: 'rejected', executedQty: 0, fills: [] };
     }
-    
+    orderbook.asks.sort((a, b) => a.price - b.price);
+    orderbook.bids.sort((a, b) => b.price - a.price);
     if (side === 'buy') {
-        orderbook.asks.forEach(o => {
+        for (const o of [...orderbook.asks]) {
             if (o.price <= price && quantity > 0) {
                 console.log("filling ask");
                 const filledQuantity = Math.min(quantity, o.quantity);
@@ -75,28 +76,28 @@ function fillOrder(orderId: string, price: number, quantity: number, side: "buy"
                 if (o.quantity === 0) {
                     orderbook.asks.splice(orderbook.asks.indexOf(o), 1);
                 }
-                if (bookWithQuantity.asks[price] === 0) {
-                    delete bookWithQuantity.asks[price];
+                if (bookWithQuantity.asks[o.price] === 0) {
+                    delete bookWithQuantity.asks[o.price];
                 }
             }
-        });
+        }
 
         // Place on the book if order not filled
         if (quantity !== 0) {
             orderbook.bids.push({
                 price,
-                quantity: quantity - executedQty,
+                quantity: quantity,
                 side: 'bid',
                 orderId
             });
-            bookWithQuantity.bids[price] = (bookWithQuantity.bids[price] || 0) + (quantity - executedQty);
+            bookWithQuantity.bids[price] = (bookWithQuantity.bids[price] || 0) + (quantity);
         }
     } else {
-        orderbook.bids.forEach(o => {
+        for (const o of [...orderbook.bids])  {
             if (o.price >= price && quantity > 0) {
                 const filledQuantity = Math.min(quantity, o.quantity);
                 o.quantity -= filledQuantity;
-                bookWithQuantity.bids[price] = (bookWithQuantity.bids[price] || 0) - filledQuantity;
+                bookWithQuantity.bids[price] = (bookWithQuantity.bids[o.price] || 0) - filledQuantity;
                 fills.push({
                     price: o.price,
                     qty: filledQuantity,
@@ -107,11 +108,11 @@ function fillOrder(orderId: string, price: number, quantity: number, side: "buy"
                 if (o.quantity === 0) {
                     orderbook.bids.splice(orderbook.bids.indexOf(o), 1);
                 }
-                if (bookWithQuantity.bids[price] === 0) {
-                    delete bookWithQuantity.bids[price];
+                if (bookWithQuantity.bids[o.price] === 0) {
+                    delete bookWithQuantity.bids[o.price];
                 }
             }
-        });
+        }
 
         // Place on the book if order not filled
         if (quantity !== 0) {
@@ -136,13 +137,13 @@ function getFillAmount(price: number, quantity: number, side: "buy" | "sell"): n
     let filled = 0;
     if (side === 'buy') {
         orderbook.asks.forEach(o => {
-            if (o.price < price) {
+            if (o.price <= price) {
                 filled += Math.min(quantity, o.quantity);
             }
         });
     } else {
         orderbook.bids.forEach(o => {
-            if (o.price > price) {
+            if (o.price >= price) {
                 filled += Math.min(quantity, o.quantity);
             }
         });
